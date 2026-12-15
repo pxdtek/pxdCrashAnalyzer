@@ -23,6 +23,7 @@ Finds out why a PC blue-screens. It lists every blue screen with its date, stop 
 - **Works without administrator rights** with what Windows lets a normal user read (the event logs and WER folder names), says clearly what needs admin, and offers **Restart as administrator** to read the minidumps.
 - **Copy report** / **Save report** as plain text, for a ticket or a forum post.
 - **Read-only:** it changes nothing on the PC.
+- **Send feedback** from the sidebar: report a problem, ask a question or suggest an idea without leaving the app. You get a ticket number and a page to follow it, plus an answer by email if you leave an address. Diagnostic info (app version, system, whether it runs as administrator, and its settings) is included only if you leave it ticked, and you can read it first.
 - **pxd standard:** dark pxd title bar, remembers its window, one copy at a time, installed and kept up to date by **[pxd Toolkit](https://github.com/pxdtek/pxdToolkit)**.
 
 | A crash found on the stack | Graphics resets |
