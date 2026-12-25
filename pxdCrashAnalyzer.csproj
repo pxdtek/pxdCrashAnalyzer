@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>pxdCrashAnalyzer</RootNamespace>
     <AssemblyName>pxdCrashAnalyzer</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>pxd Crash Analyzer</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Rendered by the app's write-icon option (see README); a fresh clone builds without it. -->
@@ -17,6 +17,13 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!-- packaging\build-msix.ps1: the Microsoft Store edition. The Windows 10 SDK target is for its StartupTask. -->
+  <PropertyGroup Condition="'$(StoreBuild)' == 'true'">
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <DefineConstants>$(DefineConstants);STORE_BUILD</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

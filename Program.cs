@@ -14,7 +14,7 @@ internal static class Program
     public const string UpdateAsset = @"^pxdCrashAnalyzer-.*-win-x64\.zip$";
 
     /// <summary>Runs that never update first: the build step, the text report, the elevated copy the app starts itself.</summary>
-    public static readonly string[] NoUpdateArgs = ["--write-icon", "--elevated", "--report"];
+    public static readonly string[] NoUpdateArgs = ["--write-icon", "--store-assets", "--elevated", "--report"];
 
     public static string Version => typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
 
@@ -37,7 +37,7 @@ internal static class Program
     {
         // pxd standard rule 6: an installed copy updates itself before it opens. A no-op for dev builds (bin\),
         // --self-test, PXD_NO_UPDATE=1, offline or when neither pxdtek.com nor GitHub answers in time.
-        if (!args.Any(a => NoUpdateArgs.Contains(a, StringComparer.OrdinalIgnoreCase))
+        if (!pxdStandard.pxdStore.IsPackaged && !args.Any(a => NoUpdateArgs.Contains(a, StringComparer.OrdinalIgnoreCase))
             && pxdStandard.pxdUpdate.BeforeStart(UpdateRepo, UpdateAsset, args))
             return 0;
 
@@ -55,6 +55,14 @@ internal static class Program
             var lookup = new RealDriverLookup();
             var analysis = Analyzer.Build(Sources.ReadAll(extra), lookup);
             File.WriteAllText(reportFile, Report.Text(analysis, lookup, Version));
+            return 0;
+        }
+
+        // Build step: the Store package's logos (packaging\build-msix.ps1).
+        if (After(args, "--store-assets") is { } assetDir)
+        {
+            BuildAvaloniaApp().SetupWithoutStarting();
+            StoreAssets.WriteLogos(assetDir);
             return 0;
         }
 

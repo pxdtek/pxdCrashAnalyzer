@@ -199,8 +199,13 @@ public sealed class MainWindow : Window
         ShowNotice(why == "cancelled" ? "The Windows prompt was cancelled: still running without administrator rights." : $"Couldn't get administrator rights ({why}).", "Try again", RestartElevated);
     }
 
+    /// <summary>Windows won't let a Store app restart itself as administrator, but the person can start it that way.</summary>
+    private const string StoreAdminTip = "To read the minidumps too, right-click pxd Crash Analyzer in Start and choose Run as administrator.";
+
     public void ShowNotice(string text, string? action = null, Action? act = null)
     {
+        if (action == "Restart as administrator" && pxdStandard.pxdStore.IsPackaged)
+            (text, action, act) = (text + " " + StoreAdminTip, null, null);
         _noticeText.Text = text;
         _noticeAction.IsVisible = action is not null;
         _noticeAction.Content = action;
@@ -237,7 +242,9 @@ public sealed class MainWindow : Window
         var save = new Button { Content = "Save report…", HorizontalAlignment = HorizontalAlignment.Stretch };
         save.Click += async (_, _) => await SaveReportAsync();
         foot.Children.Add(save);
-        if (!_elevated)
+        if (!_elevated && pxdStandard.pxdStore.IsPackaged)
+            foot.Children.Add(new TextBlock { Text = StoreAdminTip, Classes = { "muted" }, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 0, 4, 4) });
+        else if (!_elevated)
         {
             var admin = new Button { Content = "Restart as administrator", Classes = { "primary" }, HorizontalAlignment = HorizontalAlignment.Stretch };
             ToolTip.SetTip(admin, @"Minidumps (C:\Windows\Minidump) and WER report files can only be read by administrators.");
@@ -249,6 +256,13 @@ public sealed class MainWindow : Window
         ToolTip.SetTip(feedback, "Report a problem, ask a question or suggest an idea. You get a ticket to follow.");
         feedback.Click += (_, _) => Feedback.Show(this);
         foot.Children.Add(feedback);
+        var donate = new Button { Name = "DonateButton", Content = pxdStandard.pxdStore.DonateLabel, Classes = { "ghost" }, HorizontalAlignment = HorizontalAlignment.Stretch };
+        ToolTip.SetTip(donate, pxdStandard.pxdStore.DonateNote);
+        donate.Click += (_, _) =>
+        {
+            if (!pxdStandard.pxdStore.Donate()) ShowNotice("Couldn't open a browser. The page is " + pxdStandard.pxdStore.DonateUrl);
+        };
+        foot.Children.Add(donate);
         foot.Children.Add(new TextBlock { Text = $"Version {Program.Version}", Classes = { "muted" }, FontSize = 11, Margin = new Thickness(4, 2, 0, 0) });
         DockPanel.SetDock(foot, Dock.Bottom);
         dock.Children.Add(foot);
@@ -347,7 +361,7 @@ public sealed class MainWindow : Window
                 Classes = { "card" },
                 Child = new TextBlock
                 {
-                    Text = "No crashes on record. " + (_elevated ? "Windows keeps minidumps in C:\\Windows\\Minidump and the System log keeps blue-screen events; both are empty." : "Restart as administrator to also read the minidumps."),
+                    Text = "No crashes on record. " + (_elevated ? "Windows keeps minidumps in C:\\Windows\\Minidump and the System log keeps blue-screen events; both are empty." : pxdStandard.pxdStore.IsPackaged ? StoreAdminTip : "Restart as administrator to also read the minidumps."),
                     TextWrapping = TextWrapping.Wrap,
                 },
             });
